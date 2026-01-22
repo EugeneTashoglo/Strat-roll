@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Фото</title>
+  <style>
+    :root{
+      --base:#3c322d;
+      --bg:#e8d6c8;
+      --accent:#ed4626;
+      --line: rgba(60,50,45,.18);
+      --paper: rgba(255,255,255,.55);
+      --shadow: 0 18px 40px rgba(60,50,45,.18);
+      --radius: 18px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: var(--font);
+      color: var(--base);
+      background:
+        radial-gradient(900px 500px at 15% -5%, rgba(237,70,38,.18), transparent 60%),
+        radial-gradient(900px 520px at 90% 8%, rgba(60,50,45,.16), transparent 60%),
+        var(--bg);
+    }
+
+    header{
+      position:sticky; top:0; z-index:50;
+      background: rgba(232,214,200,.78);
+      backdrop-filter: blur(12px);
+      border-bottom:1px solid var(--line);
+    }
+    .wrap{max-width:1200px;margin:0 auto;padding:14px 16px;}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:12px;}
+    .logo{
+      width:54px;height:54px;border-radius:16px;
+      background: rgba(255,255,255,.75);
+      border:1px solid rgba(60,50,45,.16);
+      box-shadow: 0 10px 22px rgba(60,50,45,.12);
+      display:grid;place-items:center;overflow:hidden;
+    }
+    .logo img{width:100%;height:100%;object-fit:contain;padding:10px}
+
+    .btn{
+      appearance:none;
+      border: 1px solid rgba(60,50,45,.20);
+      background: rgba(255,255,255,.62);
+      color: var(--base);
+      padding:10px 12px;
+      border-radius:999px;
+      cursor:pointer;
+      box-shadow: 0 12px 22px rgba(60,50,45,.10);
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: .2px;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      text-decoration:none;
+      white-space:nowrap;
+      transition: transform .08s ease, border-color .15s ease;
+    }
+    .btn:hover{border-color: rgba(237,70,38,.45)}
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{
+      border-color: rgba(237,70,38,.55);
+      background: linear-gradient(180deg, rgba(237,70,38,.18), rgba(255,255,255,.62));
+    }
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .dot{
+      width:10px;height:10px;border-radius:999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 6px rgba(237,70,38,.14);
+    }
+
+    main .wrap{padding:16px 16px 28px;}
+
+    .masonry{column-count:3;column-gap:12px;}
+    @media (max-width: 920px){ .masonry{column-count:2} }
+    @media (max-width: 520px){ .masonry{column-count:1} }
+
+    .card{
+      break-inside: avoid;
+      margin: 0 0 12px;
+      border-radius: var(--radius);
+      overflow:hidden;
+      border:1px solid var(--line);
+      background: var(--paper);
+      box-shadow: 0 10px 26px rgba(60,50,45,.12);
+      cursor:pointer;
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .card:hover{transform: translateY(-2px);box-shadow: 0 18px 36px rgba(60,50,45,.18);}
+
+    .frame{width:100%;background: rgba(60,50,45,.06);overflow:hidden;}
+    .frame.r1{aspect-ratio: 4/5;}
+    .frame.r2{aspect-ratio: 1/1;}
+    .frame.r3{aspect-ratio: 3/4;}
+    .frame.r4{aspect-ratio: 16/10;}
+    .frame.r5{aspect-ratio: 9/16;}
+    .frame.r6{aspect-ratio: 5/3;}
+
+    .thumb{width:100%;height:100%;display:block;object-fit:cover;transform: scale(1.01);}
+
+    .modal-backdrop{
+      position:fixed; inset:0;
+      background: rgba(60,50,45,.66);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:100;
+      padding: 18px;
+    }
+    .modal{
+      width: min(1100px, 100%);
+      max-height: 92vh;
+      border-radius: 22px;
+      overflow:hidden;
+      border: 1px solid rgba(60,50,45,.22);
+      background: rgba(255,255,255,.78);
+      box-shadow: var(--shadow);
+      display:flex;
+      flex-direction:column;
+    }
+    .modal-top{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:10px;padding:12px 12px;border-bottom:1px solid var(--line);
+      background: rgba(255,255,255,.66);
+    }
+    .modal-title{
+      font-weight: 950;font-size: 13px;
+      overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    }
+    .modal-body{padding:12px; overflow:auto;}
+    .modal-img{
+      width:100%;height:auto;border-radius:18px;
+      border: 1px solid rgba(60,50,45,.18);
+      background: rgba(60,50,45,.06);
+      display:block;
+    }
+    .mini-actions{display:flex; gap:8px; flex-wrap:wrap}
+    .mini-actions .btn{box-shadow:none; padding:9px 11px; font-size:12px}
+
+    .spinner{
+      display:inline-block;width:14px;height:14px;
+      border:2px solid rgba(60,50,45,.25);
+      border-top-color: rgba(60,50,45,.88);
+      border-radius:50%;
+      animation: spin .8s linear infinite;
+      vertical-align:-2px;margin-right:8px;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo"><img src="img/logo.PNG" alt="Логотип"></div>
+      </div>
+      <button id="downloadZip" class="btn primary" type="button">
+        <span class="dot"></span>Скачать ZIP
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div id="grid" class="masonry"></div>
+  </div>
+</main>
+
+<div id="backdrop" class="modal-backdrop" aria-hidden="true">
+  <div class="modal">
+    <div class="modal-top">
+      <div class="modal-title" id="modalTitle">—</div>
+      <div class="mini-actions">
+        <a id="modalDownload" class="btn primary" href="#" download>Скачать</a>
+        <button id="modalClose" class="btn" type="button">Закрыть</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <img id="modalImg" class="modal-img" alt="">
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+
+<script>
+  const BASE = "img/";
+
+  // Используем ТОЛЬКО .jpg (которые у тебя уже появились)
+  const IMAGES = [
+    "IMG_5999.jpg","IMG_6002.jpg","IMG_6047.jpg","IMG_6048.jpg","IMG_6060.jpg",
+    "IMG_E5996.jpg","IMG_E6034.jpg","IMG_E6035.jpg","IMG_E6038.jpg","IMG_E6044.jpg",
+    "IMG_E6046.jpg","IMG_E6053.jpg","IMG_E6061.jpg","IMG_E6063.jpg","IMG_E6069.jpg",
+    "IMG_E6070.jpg","IMG_E6075.jpg","IMG_E6081.jpg","IMG_E6083.jpg","IMG_E6088.jpg",
+    "IMG_E6096.jpg","IMG_E6101.jpg","IMG_E6108.jpg","IMG_E6115.jpg","IMG_E6116.jpg",
+    "IMG_E6117.jpg","IMG_E6118.jpg","IMG_E6150.jpg","IMG_E6156.jpg","IMG_E6158.jpg",
+    "IMG_E6201.jpg","IMG_E6202.jpg","IMG_E6205.jpg","IMG_E6207.jpg","IMG_E6214.jpg",
+    "IMG_E6215.jpg","IMG_E6219.jpg","IMG_E6221.jpg","IMG_E6244.jpg","IMG_E6245.jpg",
+    "IMG_E6258.jpg","IMG_E6260.jpg","IMG_E6269.jpg","IMG_E6272.jpg","IMG_E6287.jpg",
+    "IMG_E6290.jpg","IMG_E6294.jpg","IMG_E6296.jpg","IMG_E6303.jpg","IMG_E6309.jpg",
+    "IMG_E6311.jpg","IMG_E6315.jpg","IMG_E6317.jpg","IMG_E6320.jpg"
+  ];
+
+  const $ = (s)=>document.querySelector(s);
+  const grid = $("#grid");
+  const backdrop = $("#backdrop");
+  const modalImg = $("#modalImg");
+  const modalTitle = $("#modalTitle");
+  const modalClose = $("#modalClose");
+  const modalDownload = $("#modalDownload");
+  const downloadZip = $("#downloadZip");
+
+  const ratios = ["r1","r2","r3","r4","r5","r6"];
+  function path(name){ return BASE + name; }
+
+  function hash(str){
+    let h = 0;
+    for (let i=0;i<str.length;i++) h = (h*31 + str.charCodeAt(i)) >>> 0;
+    return h;
+  }
+
+  function openModal(name){
+    modalTitle.textContent = name;
+    modalImg.src = path(name);
+    modalImg.alt = name;
+    modalDownload.href = path(name);
+    modalDownload.download = name;
+    backdrop.style.display = "flex";
+    backdrop.setAttribute("aria-hidden","false");
+  }
+
+  function closeModal(){
+    backdrop.style.display = "none";
+    backdrop.setAttribute("aria-hidden","true");
+    modalImg.src = "";
+  }
+
+  modalClose.addEventListener("click", closeModal);
+  backdrop.addEventListener("click", (e)=>{ if(e.target===backdrop) closeModal(); });
+  window.addEventListener("keydown", (e)=>{ if(e.key==="Escape" && backdrop.style.display==="flex") closeModal(); });
+
+  for (const name of IMAGES){
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const frame = document.createElement("div");
+    frame.className = "frame " + ratios[hash(name) % ratios.length];
+
+    const img = document.createElement("img");
+    img.className = "thumb";
+    img.loading = "lazy";
+    img.alt = name;
+    img.src = path(name);
+
+    frame.appendChild(img);
+    card.appendChild(frame);
+    card.addEventListener("click", ()=>openModal(name));
+    grid.appendChild(card);
+  }
+
+  async function buildZip(){
+    downloadZip.disabled = true;
+    downloadZip.innerHTML = `<span class="spinner"></span>ZIP…`;
+
+    try{
+      const zip = new JSZip();
+      const folder = zip.folder("photos");
+
+      for (let i=0;i<IMAGES.length;i++){
+        const name = IMAGES[i];
+        downloadZip.innerHTML = `<span class="spinner"></span>ZIP (${i+1}/${IMAGES.length})`;
+        const res = await fetch(path(name));
+        if (!res.ok) continue;
+        folder.file(name, await res.blob());
+      }
+
+      saveAs(await zip.generateAsync({ type:"blob" }), "photos.zip");
+    } finally {
+      downloadZip.disabled = false;
+      downloadZip.innerHTML = `<span class="dot"></span>Скачать ZIP`;
+    }
+  }
+
+  downloadZip.addEventListener("click", buildZip);
+</script>
+</body>
+</html>
